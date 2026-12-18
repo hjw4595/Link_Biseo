@@ -1,4 +1,4 @@
-﻿import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect } from './auth-fixture';
 import { installProductApi, initialProduct } from './product-fixture';
 import { presetApi } from './quick-launch-fixture';
@@ -87,8 +87,8 @@ for (const width of [320, 390, 512, 768, 1024, 1440, 1920]) {
         ),
     ).toEqual(
       width >= 1024
-        ? ['빠른 실행', '즐겨찾기', '비서의 추천']
-        : ['즐겨찾기', '비서의 추천'],
+        ? ['빠른 실행', '즐겨찾기', '링크 정리']
+        : ['즐겨찾기', '링크 정리'],
     );
     await expectLayoutWidth(page);
     const metrics = await page.evaluate(() => ({

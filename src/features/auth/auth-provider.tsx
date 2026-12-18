@@ -31,11 +31,28 @@ export function AuthProvider({
   initialUser: User;
   children: ReactNode;
 }) {
-  const [state, setState] = useState<AuthState>({
-    status: 'initializing',
-  });
+  const [state, setState] = useState<AuthState>(
+    initialUser.app_metadata.provider === 'local-demo'
+      ? { status: 'authenticated', user: initialUser }
+      : {
+          status: 'initializing',
+        },
+  );
+  const demo = initialUser.app_metadata.provider === 'local-demo';
   const signingOut = useRef(false);
   useEffect(() => {
+    if (demo) {
+      const sync = () => {
+        if (
+          !document.cookie
+            .split('; ')
+            .includes('biseo-visitor=' + initialUser.id)
+        )
+          window.location.reload();
+      };
+      window.addEventListener('focus', sync);
+      return () => window.removeEventListener('focus', sync);
+    }
     let live = true;
     let generation = 0;
     const client = createClient();
@@ -90,12 +107,18 @@ export function AuthProvider({
       data.subscription.unsubscribe();
       window.removeEventListener('focus', onFocus);
     };
-  }, [initialUser.id]);
+  }, [demo, initialUser]);
 
   async function signOut() {
     if (signingOut.current) return null;
     signingOut.current = true;
     try {
+      if (demo) {
+        const res = await fetch('/api/demo/session', { method: 'DELETE' });
+        if (!res.ok) throw Error();
+        window.location.replace('/login');
+        return null;
+      }
       const client = createClient();
       const { error } = await client.auth.signOut({ scope: 'local' });
       const result = await client.auth.getSession();
@@ -126,7 +149,14 @@ export function AuthProvider({
     <AuthContext.Provider value={{ user: state.user, signOut }}>
       <UserQueryProvider key={state.user.id}>
         <LaunchProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell>
+            {demo && (
+              <div className="bg-accent-subtle px-3 py-1 text-center text-meta text-accent">
+                체험 중 · 개인 정보 입력 금지 · 로그아웃 시 초기화
+              </div>
+            )}
+            {children}
+          </AppShell>
         </LaunchProvider>
       </UserQueryProvider>
     </AuthContext.Provider>

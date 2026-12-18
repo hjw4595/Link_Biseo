@@ -29,7 +29,7 @@ test.describe('fixed-time visual baselines', () => {
       await page.goto(route);
       if (route === '/') {
         await expect(
-          page.getByRole('button', { name: '비서의 추천', exact: true }),
+          page.getByRole('button', { name: '링크 정리', exact: true }),
         ).toBeVisible();
         await expect(page.getByTestId('link-item')).toHaveCount(3);
         await expect(

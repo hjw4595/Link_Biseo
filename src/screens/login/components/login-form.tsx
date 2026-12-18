@@ -189,20 +189,56 @@ export function LoginForm({
         )}
         Google로 계속하기
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        loading={pending === 'test'}
-        disabled={pending !== null}
-        onClick={() =>
-          void signInWithEmail('test1@google.com', '111111', 'test')
-        }
-      >
-        {pending === 'test'
-          ? '테스트 계정 로그인 중…'
-          : '테스트 계정으로 로그인'}
-      </Button>
+      {(process.env.NODE_ENV === 'development' ||
+        process.env.NEXT_PUBLIC_DEMO_ENABLED === 'true') && (
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            loading={pending === 'test'}
+            disabled={pending !== null}
+            onClick={() => {
+              void (async () => {
+                if (busy.current) return;
+                busy.current = true;
+                setPending('test');
+                setMessage(null);
+                try {
+                  const response = await fetch('/api/demo/session', {
+                    method: 'POST',
+                  });
+                  if (response.status === 429) {
+                    setMessage(
+                      '오늘의 체험 공간 생성 한도에 도달했어요. 나중에 다시 시도해 주세요.',
+                    );
+                    busy.current = false;
+                    setPending(null);
+                    return;
+                  }
+                  if (!response.ok) throw Error();
+                  window.location.replace(safeNext(next));
+                } catch {
+                  setMessage(
+                    '체험 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.',
+                  );
+                  busy.current = false;
+                  setPending(null);
+                }
+              })();
+            }}
+          >
+            {pending === 'test'
+              ? '테스트 계정 로그인 중…'
+              : '테스트 계정으로 로그인'}
+          </Button>
+          <p className="text-meta text-muted-foreground">
+            브라우저별 샘플 공간에서 4시간 동안 체험해 보세요. 개인 정보는
+            입력하지 마세요. 로그아웃하면 체험 공간이 초기화되며 오늘 사용한 AI
+            횟수는 유지돼요.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

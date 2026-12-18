@@ -263,6 +263,8 @@ test('management keyboard order and 200 percent equivalent viewport reflow', asy
   await page.goto('/links');
   await page.getByRole('searchbox').focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'AI 비서' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('카테고리 필터')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(

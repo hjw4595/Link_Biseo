@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
+import { AssistantSearch } from '@/features/ai-assistant/assistant-search';
 import { FilterTabs } from '@/components/ui/filter-tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ export function LinkBrowser({
   categoryStatus?: 'pending' | 'success' | 'error';
   controls?: LinkFilterControls;
 }) {
+  const [assistant, setAssistant] = useState(false);
   const [filter, setFilter] = useState(initialFavorite ? 'favorites' : 'all');
   const [order, setOrder] = useState<LinkSort>('default');
   const [query, setQuery] = useState(initialQuery);
@@ -218,9 +220,19 @@ export function LinkBrowser({
   );
   return (
     <div className="space-y-4">
-      {controls ? (
+      {controls && assistant ? (
+        <AssistantSearch
+          onClose={() => {
+            setAssistant(false);
+            requestAnimationFrame(() =>
+              document.getElementById('ai-search-trigger')?.focus(),
+            );
+          }}
+        />
+      ) : controls ? (
         <>
           <LinkToolbar
+            openAssistant={() => setAssistant(true)}
             controls={controls}
             categories={managementCategories ?? []}
             status={categoryStatus ?? 'pending'}

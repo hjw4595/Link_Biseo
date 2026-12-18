@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { markOrganizationReportsStale } from '@/features/organization/query/cache';
 import { markUsageSummaryStale } from '@/features/settings/query/cache';
 import { linkQueryKeys } from './keys';
+import { recommendationQueryKeys } from '@/features/recommendations/query/keys';
 
 /** Also used for uncertain import writes; neither summary triggers a request. */
 export function markLinkSummariesStale(
@@ -11,6 +12,10 @@ export function markLinkSummariesStale(
 ) {
   markOrganizationReportsStale(cache, userId, removedLinkId);
   markUsageSummaryStale(cache, userId);
+  void cache.invalidateQueries({
+    queryKey: recommendationQueryKeys.context(userId),
+    refetchType: 'none',
+  });
 }
 
 /** Refresh active lists together; callers decide whether to await completion. */

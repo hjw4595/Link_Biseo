@@ -10,6 +10,8 @@ import type { LinkRegistrationOptions } from './types';
 
 export function useLinkRegistration({
   initialCategoryId = '',
+  initialUrl = '',
+  initialTitle = '',
   returnToLinks = false,
   onClose,
   onRegistered,
@@ -20,7 +22,7 @@ export function useLinkRegistration({
   const router = useRouter();
   const pending = useRef(false);
   const completed = useRef(false);
-  const preview = useRegistrationPreview();
+  const preview = useRegistrationPreview(initialUrl, initialTitle);
   const [favorite, setFavorite] = useState(false);
   const [note, setNote] = useState('');
   const [descriptionOpen, setDescriptionOpen] = useState(false);
@@ -30,7 +32,7 @@ export function useLinkRegistration({
   useEffect(() => {
     if (descriptionOpen) descriptionInput.current?.focus();
   }, [descriptionOpen]);
-  const dirty = !!(preview.url || note || favorite || category.dirty);
+  const dirty = !!(preview.dirty || note || favorite || category.dirty);
   const exit = useRegistrationExit({
     dirty,
     saving,
@@ -81,7 +83,7 @@ export function useLinkRegistration({
               ? `/category/${encodeURIComponent(saved.categoryId)}`
               : '/links'
             : '/links/' + saved.id;
-        if (onRegistered) onRegistered(destination);
+        if (onRegistered) onRegistered(destination, saved);
         else router.replace(destination);
       }
     } catch (reason) {

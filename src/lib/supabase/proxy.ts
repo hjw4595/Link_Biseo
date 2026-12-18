@@ -1,3 +1,4 @@
+import { demoUser, demoCookie } from '@/features/auth/demo-server';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { authCookieOptions, getSupabaseConfig } from './config';
@@ -31,6 +32,12 @@ export async function updateSession(request: NextRequest) {
     return finish(url);
   }
   try {
+    if (await demoUser(request.cookies.get(demoCookie)?.value))
+      return finish(
+        request.nextUrl.pathname === '/login'
+          ? new URL('/', origin)
+          : undefined,
+      );
     const { url, key } = getSupabaseConfig();
     const supabase = createServerClient(url, key, {
       cookieOptions: authCookieOptions,

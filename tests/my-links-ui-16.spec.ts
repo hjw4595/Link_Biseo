@@ -206,7 +206,7 @@ for (const width of [390, 1440])
     await page.goto('/');
     await expect(page.getByTestId('link-item')).toHaveCount(3);
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toBeVisible();
     if (width >= 1024)
       await expect(

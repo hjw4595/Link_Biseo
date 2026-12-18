@@ -44,6 +44,8 @@ export async function authenticatedRequest(
     query?: Record<string, string | number | boolean | undefined>;
     timeoutMs?: number;
     retryUnauthorized?: boolean;
+    idempotencyKey?: string;
+    returnServerError?: boolean;
   } = {},
 ): Promise<Response> {
   const configured = process.env.NEXT_PUBLIC_API_URL;
@@ -76,6 +78,41 @@ export async function authenticatedRequest(
         options.signal?.aborted ? 'aborted' : 'timeout',
       );
   };
+  if (
+    typeof document !== 'undefined' &&
+    document.cookie.split('; ').includes('biseo-visitor=' + expectedUserId)
+  ) {
+    let res: Response;
+    try {
+      res = await fetch('/api/demo' + url.pathname + url.search, {
+        method: options.method ?? 'GET',
+        headers: {
+          'X-Visitor': expectedUserId,
+          ...(options.idempotencyKey
+            ? { 'Idempotency-Key': options.idempotencyKey }
+            : {}),
+          ...(options.body === undefined
+            ? {}
+            : { 'Content-Type': 'application/json' }),
+        },
+        body:
+          options.body === undefined ? undefined : JSON.stringify(options.body),
+        redirect: 'error',
+        cache: 'no-store',
+        signal,
+      });
+    } catch {
+      checkAbort();
+      throw new ApiRequestError('network');
+    }
+    if (
+      res.status === 401 ||
+      res.status === 403 ||
+      (res.status >= 500 && !options.returnServerError)
+    )
+      throw httpError(res.status);
+    return res;
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     checkAbort();
     const { data, error } =
@@ -95,6 +132,9 @@ export async function authenticatedRequest(
       response = await fetch(url, {
         method: options.method ?? 'GET',
         headers: {
+          ...(options.idempotencyKey
+            ? { 'Idempotency-Key': options.idempotencyKey }
+            : {}),
           Authorization: `Bearer ${data.session.access_token}`,
           ...(options.body === undefined
             ? {}
@@ -126,7 +166,7 @@ export async function authenticatedRequest(
     if (
       response.status === 401 ||
       response.status === 403 ||
-      response.status >= 500
+      (response.status >= 500 && !options.returnServerError)
     )
       throw httpError(response.status);
     return response;

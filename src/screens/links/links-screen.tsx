@@ -1,5 +1,6 @@
 'use client';
 import { LinkRegistrationLink } from '@/features/links/components/link-registration';
+import { useNavigationGuard } from '@/components/common/navigation-guard';
 import Link from 'next/link';
 import { FileUp, MoreHorizontal, Plus } from 'lucide-react';
 import { TopBar } from '@/components/common/top-bar';
@@ -22,6 +23,7 @@ import { isUuid } from '@/contracts/links';
 export function LinksScreen() {
   const controls = useLinkFilters();
   const categories = useCategories();
+  const navigation = useNavigationGuard();
   const summary = useCategorySummary();
   const categoryId = controls.filters.categoryId;
   // Preserve a pending UUID for the registration form's existing ownership check.
@@ -61,7 +63,12 @@ export function LinksScreen() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild>
-                    <Link href="/links/import">
+                    <Link
+                      href="/links/import"
+                      onNavigate={(event) => {
+                        if (!navigation.allow()) event.preventDefault();
+                      }}
+                    >
                       <FileUp className="size-4" aria-hidden="true" />
                       북마크 가져오기
                     </Link>
@@ -81,7 +88,12 @@ export function LinksScreen() {
               className="hidden gap-2 lg:flex"
             >
               <Button asChild variant="secondary">
-                <Link href="/links/import">
+                <Link
+                  href="/links/import"
+                  onNavigate={(event) => {
+                    if (!navigation.allow()) event.preventDefault();
+                  }}
+                >
                   <FileUp className="size-4" aria-hidden="true" />
                   북마크 가져오기
                 </Link>
@@ -126,7 +138,12 @@ export function LinksScreen() {
                 </LinkRegistrationLink>
               </Button>
               <Button asChild variant="secondary">
-                <Link href="/links/import">
+                <Link
+                  href="/links/import"
+                  onNavigate={(event) => {
+                    if (!navigation.allow()) event.preventDefault();
+                  }}
+                >
                   <FileUp className="size-4" aria-hidden="true" />
                   북마크 가져오기
                 </Link>

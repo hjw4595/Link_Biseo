@@ -104,6 +104,14 @@ export const test = base.extend<{
       await installProductApi(context, {
         now: productTime === undefined ? undefined : Date.parse(productTime),
       });
+      await context.route(
+        'http://127.0.0.1:54329/recommendations/context',
+        (route) =>
+          route.fulfill({
+            json: { enabled: false, source: null, contextKey: null },
+            headers: { 'Access-Control-Allow-Origin': 'http://localhost:3100' },
+          }),
+      );
       await use();
     },
     { auto: true },

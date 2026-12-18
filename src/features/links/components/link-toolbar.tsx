@@ -1,15 +1,17 @@
 'use client';
-import { Star, X } from 'lucide-react';
+import { Sparkles, Star, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 import { isLinkSort, type LinkFilterControls } from '@/features/links/filters';
 
 export function LinkToolbar({
+  openAssistant,
   controls,
   categories,
   status,
 }: {
+  openAssistant: () => void;
   controls: LinkFilterControls;
   categories: readonly { id: string; name: string }[];
   status: 'pending' | 'success' | 'error';
@@ -28,7 +30,7 @@ export function LinkToolbar({
           type="search"
           aria-label="저장한 링크 검색"
           placeholder="제목 또는 주소 검색"
-          className="pr-12 [&::-webkit-search-cancel-button]:appearance-none"
+          className="pr-14 [&::-webkit-search-cancel-button]:appearance-none"
           value={filters.q}
           onChange={(event) => change({ q: event.target.value })}
         />
@@ -36,7 +38,7 @@ export function LinkToolbar({
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-0.5 right-0.5"
+            className="absolute top-0.5 right-1"
             aria-label="검색어 지우기"
             onClick={() => {
               change({ q: '' });
@@ -47,6 +49,15 @@ export function LinkToolbar({
           </Button>
         )}
       </div>
+      <button
+        id="ai-search-trigger"
+        type="button"
+        onClick={openAssistant}
+        className="flex w-full min-h-11 justify-center items-center gap-1.5 rounded-lg bg-accent-subtle/60 px-2 text-sm font-medium text-accent hover:bg-accent-subtle"
+      >
+        <Sparkles aria-hidden className="size-4" />
+        AI 비서와 대화하기
+      </button>
       <div
         className="flex min-w-0 flex-wrap items-center gap-2"
         role="group"

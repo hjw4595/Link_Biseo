@@ -385,7 +385,7 @@ for (const width of [390, 1440])
       );
     await page.goto('/');
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toBeVisible();
     expect(reportRequests()).toHaveLength(1);
     await page
@@ -407,7 +407,7 @@ for (const width of [390, 1440])
       .getByRole('link', { name: '홈', exact: true })
       .click();
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toBeVisible();
     expect(reportRequests()).toHaveLength(1);
     await page
@@ -426,7 +426,7 @@ for (const width of [390, 1440])
       .click();
     // Browser reloads above create a new QueryClient; this Home needs one new report.
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toBeVisible();
     expect(reportRequests()).toHaveLength(2);
     await page

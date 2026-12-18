@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLinkPreview } from '../query/queries';
 import { createLinkUrl } from '../create-url';
 
-export function useRegistrationPreview() {
-  const [url, setUrl] = useState('');
+export function useRegistrationPreview(initialUrl = '', initialTitle = '') {
+  const [url, setUrl] = useState(initialUrl);
   const parsed = createLinkUrl(url);
   const normalized = parsed?.href ?? null;
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -13,7 +13,11 @@ export function useRegistrationPreview() {
     url: string | null;
     value: string;
     edited: boolean;
-  }>({ url: null, value: '', edited: false });
+  }>({
+    url: createLinkUrl(initialUrl)?.href ?? null,
+    value: initialTitle.slice(0, 200),
+    edited: !!initialTitle,
+  });
   // A title belongs to its URL. Old responses and old user titles never migrate to another URL.
   const metadata = normalized === previewUrl ? preview.data : undefined;
   const displayedTitle =
@@ -27,6 +31,11 @@ export function useRegistrationPreview() {
     return () => window.clearTimeout(timer);
   }, [normalized]);
   return {
+    dirty:
+      url !== initialUrl ||
+      (title.url === normalized &&
+        title.edited &&
+        title.value !== initialTitle.slice(0, 200)),
     url,
     parsed,
     normalized,

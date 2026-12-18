@@ -1,4 +1,5 @@
 'use client';
+import { useAuth } from '@/features/auth/auth-provider';
 import Link from 'next/link';
 import { useState } from 'react';
 import { TopBar } from '@/components/common/top-bar';
@@ -14,6 +15,7 @@ import { FolderMapping } from './components/folder-mapping';
 import { emptyMapping, mappingPlan } from './folder-mapping';
 
 export function ImportScreen() {
+  const demo = useAuth().user.app_metadata.provider === 'local-demo';
   const preview = useBookmarkImport();
   const categories = useCategories();
   const [mapping, setMapping] = useState(emptyMapping);
@@ -75,58 +77,88 @@ export function ImportScreen() {
       <div className="screen-content min-w-0">
         <div className="space-y-3">
           <h1 className="text-hero font-semibold">브라우저 북마크 가져오기</h1>
-          <p className="text-muted-foreground">
-            Chrome, Edge, Firefox에서 내보낸 북마크 HTML 파일을 선택하세요.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            파일을 선택한 뒤 가져올 링크를 확인할 수 있어요. 선택만으로
-            저장되지는 않아요.
-          </p>
-          <label htmlFor="bookmark-file" className="block font-medium">
-            HTML 파일 선택
-          </label>
-          <Input
-            id="bookmark-file"
-            type="file"
-            disabled={!preview.ready || !!run.execution || run.checking}
-            accept=".html,.htm,text/html"
-            className="h-auto min-w-0 py-3 text-sm"
-            aria-describedby="file-limits"
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              event.currentTarget.value = '';
-              if (file && run.reset()) {
-                setMapping(emptyMapping());
-                void preview.selectFile(file);
-              }
-            }}
-          />
-          <p id="file-limits" className="text-meta text-muted-foreground">
-            HTML 파일 · 최대 1 MiB · 북마크 500개
-          </p>
-          <details>
-            <summary className="cursor-pointer py-2">
-              브라우저에서 내보내는 방법
-            </summary>
-            <p className="text-sm leading-relaxed">
-              Chrome·Edge는 북마크(즐겨찾기) 관리자의 메뉴에서 HTML 내보내기를
-              선택하세요. Firefox는 북마크 관리 창의 가져오기 및 백업 메뉴에서
-              HTML로 내보내기를 선택하세요.
-            </p>
-          </details>
-          <details>
-            <summary className="cursor-pointer py-2">
-              파일 처리 방식과 상세 제한
-            </summary>
-            <p className="text-meta text-muted-foreground">
-              UTF-8 HTML · 최대 1 MiB · 북마크 500개 · 폴더 깊이 32 · 분석 노드
-              20,000개. 파일은 이 화면의 메모리에서만 처리해요.
-            </p>
-          </details>
-          <p className="text-meta text-muted-foreground">
-            개발 미리보기: 운영 공개 전 검증 중이에요. 확인 후 직접 실행해야
-            링크가 등록돼요.
-          </p>
+          {demo ? (
+            <>
+              <p className="text-sm">
+                체험 모드에서는 개인 파일 대신 샘플 북마크 2개로 가져오기를
+                연습해요.
+              </p>
+              <Button
+                disabled={!preview.ready || !!run.execution || run.checking}
+                onClick={() => {
+                  if (run.reset()) {
+                    setMapping(emptyMapping());
+                    void preview.selectFile(
+                      new File(
+                        [
+                          '<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<TITLE>Bookmarks</TITLE><H1>Bookmarks</H1><DL><p><DT><A HREF="https://web.dev/">web.dev</A><DT><A HREF="https://eslint.org/">ESLint</A></DL><p>',
+                        ],
+                        'sample.html',
+                        { type: 'text/html' },
+                      ),
+                    );
+                  }
+                }}
+              >
+                샘플 북마크 불러오기
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-muted-foreground">
+                Chrome, Edge, Firefox에서 내보낸 북마크 HTML 파일을 선택하세요.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                파일을 선택한 뒤 가져올 링크를 확인할 수 있어요. 선택만으로
+                저장되지는 않아요.
+              </p>
+              <label htmlFor="bookmark-file" className="block font-medium">
+                HTML 파일 선택
+              </label>
+              <Input
+                id="bookmark-file"
+                type="file"
+                disabled={!preview.ready || !!run.execution || run.checking}
+                accept=".html,.htm,text/html"
+                className="h-auto min-w-0 py-3 text-sm"
+                aria-describedby="file-limits"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = '';
+                  if (file && run.reset()) {
+                    setMapping(emptyMapping());
+                    void preview.selectFile(file);
+                  }
+                }}
+              />
+              <p id="file-limits" className="text-meta text-muted-foreground">
+                HTML 파일 · 최대 1 MiB · 북마크 500개
+              </p>
+              <details>
+                <summary className="cursor-pointer py-2">
+                  브라우저에서 내보내는 방법
+                </summary>
+                <p className="text-sm leading-relaxed">
+                  Chrome·Edge는 북마크(즐겨찾기) 관리자의 메뉴에서 HTML
+                  내보내기를 선택하세요. Firefox는 북마크 관리 창의 가져오기 및
+                  백업 메뉴에서 HTML로 내보내기를 선택하세요.
+                </p>
+              </details>
+              <details>
+                <summary className="cursor-pointer py-2">
+                  파일 처리 방식과 상세 제한
+                </summary>
+                <p className="text-meta text-muted-foreground">
+                  UTF-8 HTML · 최대 1 MiB · 북마크 500개 · 폴더 깊이 32 · 분석
+                  노드 20,000개. 파일은 이 화면의 메모리에서만 처리해요.
+                </p>
+              </details>
+              <p className="text-meta text-muted-foreground">
+                개발 미리보기: 운영 공개 전 검증 중이에요. 확인 후 직접 실행해야
+                링크가 등록돼요.
+              </p>
+            </>
+          )}{' '}
           {preview.fileName && (
             <p className="break-all text-sm">선택한 파일: {preview.fileName}</p>
           )}

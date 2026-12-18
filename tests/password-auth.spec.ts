@@ -238,42 +238,17 @@ test('password redirect rejects an external destination', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('test account button logs in directly and preserves the internal return path', async ({
+test('isolated demo reports unavailable without signing in to a shared account', async ({
   page,
 }) => {
-  let calls = 0;
-  let release: () => void = () => {};
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route('**/auth/v1/token?grant_type=password', async (route) => {
-    calls++;
-    expect(route.request().postDataJSON()).toMatchObject({
-      email: 'test1@google.com',
-      password: '111111',
-    });
-    await gate;
-    await route.fulfill({ json: testSession(false, 'email') });
-  });
-  await page.goto('/login?next=/settings');
-  await page
-    .getByRole('button', { name: '테스트 계정으로 로그인', exact: true })
-    .click();
-  await expect(
-    page.getByRole('button', { name: '테스트 계정 로그인 중…' }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole('button', { name: '이메일로 로그인', exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole('button', { name: 'Google로 계속하기' }),
-  ).toBeDisabled();
-  expect(calls).toBe(1);
-  release();
-  await expect(page).toHaveURL('/settings');
-  await expectAccountVerified(page);
+  await page.route('**/api/demo/session', (route) =>
+    route.fulfill({ status: 503, json: {} }),
+  );
+  await page.goto('/login');
+  await page.getByText('테스트 계정으로 로그인', { exact: true }).click();
+  await expect(page.getByText(/체험 서버에 연결할 수 없어요/)).toBeVisible();
+  await expect(page).toHaveURL(/login/);
 });
-
 test('email session refresh preserves the verified user and API identity', async ({
   page,
   context,

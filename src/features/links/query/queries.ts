@@ -28,6 +28,7 @@ import type {
   LinkFilters,
 } from '@/contracts/links';
 import { markLinkSummariesStale, refreshOpenedLink } from './cache';
+import { recommendationQueryKeys } from '@/features/recommendations/query/keys';
 export function useLinks(filters: LinkFilters = {}) {
   const { user } = useAuth();
   return useInfiniteQuery({
@@ -162,6 +163,9 @@ export function useLinkMutation() {
           });
       }
       await cache.invalidateQueries({ queryKey: linkQueryKeys.lists(user.id) });
+      await cache.invalidateQueries({
+        queryKey: recommendationQueryKeys.context(user.id),
+      });
       if (action.type === 'save' && 'newCategoryName' in action.input)
         await cache.invalidateQueries({
           queryKey: categoryQueryKeys.categories(user.id),

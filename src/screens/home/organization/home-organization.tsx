@@ -58,7 +58,7 @@ export function HomeOrganization({
     <>
       {candidates && candidates.links.length > 0 && (
         <section
-          aria-label="비서의 추천"
+          aria-label="링크 정리"
           className="min-w-0 overflow-hidden rounded-xl border bg-surface"
           aria-busy={result.pending}
         >
@@ -67,7 +67,7 @@ export function HomeOrganization({
               ref={toggle}
               type="button"
               className="flex min-h-16 w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              aria-label="비서의 추천"
+              aria-label="링크 정리"
               aria-describedby="home-recommendation-count"
               aria-expanded={expanded}
               aria-controls="home-recommendation-links"
@@ -78,9 +78,7 @@ export function HomeOrganization({
                 className="size-5 shrink-0 text-muted-foreground"
               />
               <span className="min-w-0 flex-1 space-y-1">
-                <span className="block text-list font-semibold">
-                  비서의 추천
-                </span>
+                <span className="block text-list font-semibold">링크 정리</span>
                 <span
                   id="home-recommendation-count"
                   className="block text-meta text-muted-foreground"

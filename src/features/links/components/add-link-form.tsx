@@ -40,6 +40,19 @@ export function AddLinkForm(props: LinkRegistrationOptions) {
       >
         <AppSheetHeader title="링크 등록" />
         <AppSheetContent>
+          {props.recommendationReason && (
+            <aside
+              aria-label="추천받은 링크"
+              className="space-y-1 rounded-lg bg-surface p-3 text-sm"
+            >
+              <p className="font-medium">
+                추천받은 링크 · {props.initialTitle}
+              </p>
+              <p className="text-muted-foreground [overflow-wrap:anywhere]">
+                {props.recommendationReason}
+              </p>
+            </aside>
+          )}
           <form
             id="add-link-form"
             noValidate

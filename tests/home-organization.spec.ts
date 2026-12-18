@@ -93,7 +93,7 @@ for (const width of [320, 390, 512, 768, 1024, 1440, 1920])
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const toggle = page.getByRole('button', {
-      name: '비서의 추천',
+      name: '링크 정리',
       exact: true,
     });
     await expect(toggle).toBeVisible();
@@ -224,7 +224,7 @@ for (const count of [0, 1])
       page.getByText('즐겨찾기한 링크가 없어요.', { exact: true }),
     ).toBeVisible();
     const banner = page.getByRole('button', {
-      name: '비서의 추천',
+      name: '링크 정리',
       exact: true,
     });
     await expect(banner).toHaveCount(count);
@@ -264,7 +264,7 @@ test('delete error keeps dialog, blocks duplicate requests, retry updates favori
     return route.fallback();
   });
   await page.goto('/');
-  const banner = page.getByRole('button', { name: '비서의 추천', exact: true });
+  const banner = page.getByRole('button', { name: '링크 정리', exact: true });
   await banner.click();
   await page
     .getByTestId('recommendation-candidate')
@@ -307,7 +307,7 @@ test('successful delete is not resurrected if report refresh fails; Retry repair
     return route.fallback();
   });
   await page.goto('/');
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await page
     .getByTestId('recommendation-candidate')
     .getByRole('button', { name: /삭제$/ })
@@ -318,7 +318,7 @@ test('successful delete is not resurrected if report refresh fails; Retry repair
     .click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: '다시 시도', exact: true }),
@@ -350,7 +350,7 @@ test('initial error is unknown, does not loop, and retries to retained backgroun
     page.getByRole('button', { name: '다시 시도', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toHaveCount(0);
   expect(calls).toBe(1);
   fail = false;
@@ -358,7 +358,7 @@ test('initial error is unknown, does not loop, and retries to retained backgroun
   await expect(
     page.getByText('정리가 필요한 링크 2개', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await page
     .getByTestId('recommendation-candidate')
     .first()
@@ -425,7 +425,7 @@ test('seven-day, favorite exemption and Off are server report rules rather than 
     )
     .toBe(2);
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toHaveCount(0);
 });
 test('favorite and recommendation titles share exactly one detail Sheet and registration stays independent', async ({
@@ -443,7 +443,7 @@ test('favorite and recommendation titles share exactly one detail Sheet and regi
     .click();
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await page
     .getByTestId('recommendation-candidate')
     .first()
@@ -457,7 +457,7 @@ test('favorite and recommendation titles share exactly one detail Sheet and regi
   ).toHaveCount(1);
   await page.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toHaveAttribute('aria-expanded', 'true');
   expect(
     product.requests.filter((r) => r.url().endsWith('/open')),
@@ -504,7 +504,7 @@ test('A pending report cannot install its private links in B account cache', asy
   await expect(
     page.getByText('정리가 필요한 링크 1개', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await expect(page.getByTestId('recommendation-candidate')).toHaveCount(1);
   await expect(page.getByTestId('recommendation-candidate')).toContainText(
     'B 전용',
@@ -563,7 +563,7 @@ test('deletion during an initial in-flight snapshot never installs the deleted c
   oldRelease();
   await expect.poll(() => calls).toBe(2);
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toHaveCount(0);
   freshRelease();
   await expect(
@@ -581,7 +581,7 @@ test('truncated report count equals its unique returned rows and never scans who
   await expect(
     page.getByText('정리가 필요한 링크 20개', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await expect(page.getByTestId('recommendation-candidate')).toHaveCount(20);
   await expect(
     page.getByText('보고서에 포함된 일부 후보예요.', { exact: true }),

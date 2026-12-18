@@ -41,7 +41,7 @@ for (const width of [320, 375, 390, 430, 512, 768, 1024, 1280, 1440])
       page.getByRole('region', { name: '카테고리', exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toBeVisible();
     expect(
       await page
@@ -55,8 +55,8 @@ for (const width of [320, 375, 390, 430, 512, 768, 1024, 1280, 1440])
         ),
     ).toEqual(
       width >= 1024
-        ? ['빠른 실행', '즐겨찾기', '비서의 추천']
-        : ['즐겨찾기', '비서의 추천'],
+        ? ['빠른 실행', '즐겨찾기', '링크 정리']
+        : ['즐겨찾기', '링크 정리'],
     );
     await expect(
       page.getByRole('link', { name: '전체 링크 검색' }),
@@ -351,7 +351,7 @@ test('empty Home retains registration entry without category setup at mobile and
     });
     await expect.poll(() => reports).toBe(width === 390 ? 1 : 2);
     await expect(
-      page.getByRole('button', { name: '비서의 추천', exact: true }),
+      page.getByRole('button', { name: '링크 정리', exact: true }),
     ).toHaveCount(0);
     await page.goto('/settings');
     await expect(page.getByRole('link', { name: /비서의 추천/ })).toHaveCount(

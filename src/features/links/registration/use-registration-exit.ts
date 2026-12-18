@@ -8,7 +8,7 @@ type RegistrationExitOptions = {
   pendingRef: RefObject<boolean>;
   completedRef: RefObject<boolean>;
   onExit: () => void;
-  returnFocus?: RefObject<HTMLAnchorElement | null>;
+  returnFocus?: RefObject<HTMLElement | null>;
 };
 export function useRegistrationExit({
   dirty,

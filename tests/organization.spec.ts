@@ -355,7 +355,7 @@ test('Home favorites and categories have no report calls; direct mount/focus is 
     page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link'),
   ).toHaveText(['LINK BISEO', '홈', '카테고리', '내 링크', '설정']);
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toBeVisible();
   expect(api.requests).toHaveLength(1);
   expect(
@@ -381,9 +381,9 @@ test('My links entry has no POST; explicit analysis once with Bearer, canonical 
   const api = await installOrganizationApi(context);
   await page.goto('/');
   await expect(
-    page.getByRole('button', { name: '비서의 추천', exact: true }),
+    page.getByRole('button', { name: '링크 정리', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: '비서의 추천', exact: true }).click();
+  await page.getByRole('button', { name: '링크 정리', exact: true }).click();
   await page.getByRole('link', { name: '전체 보고서', exact: true }).click();
   await expect(page).toHaveURL(path);
   expect(api.requests).toHaveLength(1);
